@@ -18,7 +18,7 @@ import '../../features/cart/data/repositories/firebase_cart_repository.dart';
 import '../../features/cart/data/repositories/firebase_shared_cart_repository.dart';
 import '../../features/cart/data/repositories/shared_cart_repository.dart';
 import '../../features/checkout/data/repositories/firebase_checkout_service.dart';
-import '../../features/deals/data/repositories/currency_converter_repository.dart';
+import '../../features/currency/data/exchange_rates_repository.dart';
 import '../../features/deals/data/repositories/firebase_promotion_repository.dart';
 import '../../features/deals/data/repositories/promotion_repository.dart';
 import '../../features/fitness/data/repository/firebase_fitness_repository.dart';
@@ -79,9 +79,7 @@ void setupInjector() {
   );
   getIt.registerLazySingleton(() => LivePromotions(getIt<PromotionRepository>()));
 
-  getIt.registerLazySingleton<CurrencyConverterRepository>(
-    () => LocalCurrencyConverterRepository(),
-  );
+  getIt.registerLazySingleton(() => ExchangeRatesRepository(db));
 
   getIt.registerLazySingleton<AccountRepository>(() => FirebaseAccountRepository(db, auth));
 

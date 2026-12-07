@@ -31,6 +31,13 @@ class SharedPrefsService {
   static int? get dismissedUpdateBuild => _i.getInt(_kDismissedUpdate);
   static Future<void> setDismissedUpdateBuild(int build) => _i.setInt(_kDismissedUpdate, build);
 
+  // ===== Currency converter =====
+
+  /// A rate the customer typed for themselves (1 USD = ?), by currency code.
+  static double? ownRate(String code) => _i.getDouble('own_rate_$code');
+  static Future<void> setOwnRate(String code, double? rate) =>
+      rate == null ? _i.remove('own_rate_$code') : _i.setDouble('own_rate_$code', rate);
+
   // ===== Onboarding =====
 
   /// هل شاف المستخدم الـ onboarding من قبل؟

@@ -441,7 +441,6 @@ class AppStrings {
   static const String walletNumber = 'رقم المحفظة';
   static const String copy = 'نسخ';
   static const String copied = 'تم النسخ';
-  static const String amountUsd = 'المبلغ بالدولار';
   static const String orderSummary = 'ملخص الطلب';
   static const String sendExactAmount = 'أرسل المبلغ بالضبط على الشبكة المحددة، ثم أدخل رقم العملية.';
   static const String txid = 'رقم العملية (TXID)';
@@ -450,10 +449,20 @@ class AppStrings {
 
   // ==================== تحويل العملة ====================
   static const String currencyConverter = 'تحويل العملة';
-  static const String currencyTarget = 'العملة المستهدفة';
   static const String exchangeRate = 'سعر الصرف';
-  static const String exchangeRateHint = 'مثال: 13000';
-  static const String convertedAmount = 'المبلغ المحوّل';
+  static const String usdLabel = 'دولار';
+  static const String resultInUsd = 'بالدولار';
+  static String resultIn(String currency) => 'بـ$currency';
+  static String convertFromTo(String from, String to) => 'من $from إلى $to';
+  static const String swapDirection = 'عكس الاتجاه';
+  static const String shopRate = 'سعر المتجر';
+  static String shopRateUpdated(String date) => 'سعر المتجر · آخر تحديث $date';
+  static const String ownRate = 'سعرك الخاص، محفوظ على جهازك';
+  static const String ownRateHint = 'بينحفظ على جهازك بدل سعر المتجر';
+  static const String useShopRate = 'سعر المتجر';
+  static const String editRate = 'تعديل';
+  static const String enterRate = 'أدخل السعر';
+  static const String noRateYet = 'ما في سعر صرف لهالعملة بعد';
   static const String cartHasUnavailableItems = 'في منتجات غير متوفرة';
   static const String removeUnavailableToCheckout = 'احذف المنتجات الغير متوفرة للمتابعة';
   static const String priceUpdated = 'تم تحديث السعر';
