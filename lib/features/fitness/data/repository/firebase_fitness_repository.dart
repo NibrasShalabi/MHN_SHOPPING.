@@ -114,6 +114,12 @@ class FirebaseFitnessRepository implements FitnessRepository {
       intro: d['intro'] as String? ?? '',
       coachWhatsappUrl: d['coachWhatsappUrl'] as String? ?? '',
       suggestedPrograms: List<String>.from(d['suggestedPrograms'] as List? ?? []),
+      about: d['about'] as String? ?? '',
+      howItWorks: d['howItWorks'] as String? ?? '',
+      notes: List<String>.from(d['notes'] as List? ?? []),
+      hours: d['hours'] as String? ?? '',
+      price: d['price'] as String? ?? '',
+      slogan: d['slogan'] as String? ?? '',
       fields: (d['fields'] as List<dynamic>? ?? []).map(_fieldFromMap).toList(),
     );
   }

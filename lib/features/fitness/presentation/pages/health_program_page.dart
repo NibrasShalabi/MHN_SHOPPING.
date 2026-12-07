@@ -10,11 +10,10 @@ import '../../../../core/widgets/app_bar_bottom_border.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/custom/custom_button.dart';
 import '../../../../core/widgets/custom/custom_loading_indicator.dart';
-import '../../../../core/widgets/surface_card.dart';
 import '../cubits/health_program_cubit.dart';
 import '../cubits/health_program_state.dart';
 import '../widgets/dynamic_form_field_widget.dart';
-import '../widgets/medical_notice_card.dart';
+import '../widgets/program_intro_view.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/content_width.dart';
 
@@ -32,6 +31,9 @@ class HealthProgramPage extends StatefulWidget {
 }
 
 class _HealthProgramPageState extends State<HealthProgramPage> {
+  /// Every visit starts on the intro page — it carries the payment terms.
+  bool _introDone = false;
+
   @override
   void initState() {
     super.initState();
@@ -93,23 +95,32 @@ class _HealthProgramPageState extends State<HealthProgramPage> {
             );
           }
 
+          if (program.hasIntroPage && !_introDone) {
+            return ProgramIntroView(program: program, onContinue: () => setState(() => _introDone = true));
+          }
+
           final isSubmitting = state.status == HealthProgramStatus.submitting;
 
           return ListView(
             padding: const EdgeInsets.all(AppConstants.spacingMd),
             children: [
-              SurfaceCard(
-                child: Text(
-                  program.intro,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.8,
-                  ),
-                ),
-              ),
+              if (program.hasIntroPage)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(AppStrings.programFormStep,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => setState(() => _introDone = false),
+                      icon: const Icon(Icons.info_outline_rounded, size: AppConstants.iconSm),
+                      label: const Text(AppStrings.programAboutLink),
+                    ),
+                  ],
+                )
+              else
+                Text(program.intro, style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, height: 1.8)),
               const SizedBox(height: AppConstants.spacingMd),
-              const MedicalNoticeCard(message: AppStrings.healthDataNotice),
-              const SizedBox(height: AppConstants.spacingXl),
 
               ...program.fields.map(
                     (field) => DynamicFormFieldWidget(

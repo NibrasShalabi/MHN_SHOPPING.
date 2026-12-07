@@ -21,6 +21,14 @@ class HealthProgram extends Equatable {
   /// body management). Empty when the program has no follow-on.
   final List<String> suggestedPrograms;
 
+  // ===== The intro page, read (and agreed to) before the form =====
+  final String about;
+  final String howItWorks;
+  final List<String> notes;
+  final String hours;
+  final String price;
+  final String slogan;
+
   const HealthProgram({
     required this.id,
     required this.title,
@@ -28,8 +36,16 @@ class HealthProgram extends Equatable {
     required this.fields,
     required this.coachWhatsappUrl,
     this.suggestedPrograms = const [],
+    this.about = '',
+    this.howItWorks = '',
+    this.notes = const [],
+    this.hours = '',
+    this.price = '',
+    this.slogan = '',
   });
 
+  bool get hasIntroPage => about.isNotEmpty || howItWorks.isNotEmpty || notes.isNotEmpty;
+
   @override
-  List<Object?> get props => [id, title, intro, fields, coachWhatsappUrl, suggestedPrograms];
+  List<Object?> get props => [id, title, intro, fields, coachWhatsappUrl, suggestedPrograms, about, howItWorks, notes, hours, price, slogan];
 }

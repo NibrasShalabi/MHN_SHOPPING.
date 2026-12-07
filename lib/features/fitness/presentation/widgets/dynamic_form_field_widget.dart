@@ -147,8 +147,9 @@ class _TextInputState extends State<_TextInput> {
   Widget build(BuildContext context) {
     return CustomTextField(
       controller: _controller,
-      label: widget.field.label,
+      // The label is already above the field.
       hint: widget.field.hint,
+      subtle: true,
       enabled: widget.enabled,
       maxLines: widget.field.type == FormFieldType.multiline ? 3 : 1,
       keyboardType: switch (widget.field.type) {

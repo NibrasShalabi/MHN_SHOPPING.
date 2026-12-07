@@ -121,6 +121,14 @@ class AppStrings {
   static const String ingredients = 'المكونات';
   static const String benefits = 'الفوائد';
   static const String usageInstructions = 'طريقة الاستخدام';
+  static const String programAbout = 'من نحن؟';
+  static const String programHowItWorks = 'كيف نعمل؟';
+  static const String programNotes = 'ملاحظات هامة';
+  static const String programViaWhatsapp = 'متابعة عبر واتساب';
+  static const String programAgree = 'قرأت الملاحظات وأوافق عليها';
+  static const String programContinue = 'متابعة لتعبئة البيانات';
+  static const String programFormStep = 'الخطوة 2 من 2: بياناتك';
+  static const String programAboutLink = 'عن البرنامج';
   static const String warnings = 'تحذيرات';
   static const String healthDisclaimer =
       'المعلومات المعروضة مأخوذة من الشركة المصنّعة وللاطلاع فقط، ولا تغني عن استشارة الطبيب أو الصيدلي. يُرجى قراءة العبوة قبل الاستخدام.';
@@ -291,9 +299,6 @@ class AppStrings {
   static const String browseSuppliers = 'تصفّح الموردين';
 
   /// Why the health questions are asked — shown above every program form.
-  static const String healthDataNotice =
-      'هذه المعلومات مطلوبة من طبيب التغذية المشرف على القسم، ولا يمكن إعداد أي '
-      'برنامج غذائي أو رياضي بدونها حفاظاً على سلامتك. لن يطّلع عليها سوى المختص.';
 
   static const String contactCoachTitle = 'تواصل مع الكوتش';
   static const String contactCoachBody =

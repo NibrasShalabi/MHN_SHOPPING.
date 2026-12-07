@@ -17,6 +17,10 @@ class CustomTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final double? radius;
 
+  /// Long forms: a plain border until focused, so the gold marks the field
+  /// being filled instead of outlining all of them.
+  final bool subtle;
+
   const CustomTextField({
     super.key,
     this.controller,
@@ -31,6 +35,7 @@ class CustomTextField extends StatelessWidget {
     this.suffixIcon,
     this.onChanged,
     this.radius,
+    this.subtle = false,
   });
 
   @override
@@ -63,7 +68,7 @@ class CustomTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(r),
-          borderSide: const BorderSide(color: AppColors.gold, width: 1),
+          borderSide: BorderSide(color: subtle ? AppColors.border : AppColors.gold, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(r),
