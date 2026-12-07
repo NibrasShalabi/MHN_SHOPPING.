@@ -13,7 +13,7 @@ class AppStrings {
   static const String edit = 'تعديل';
   static const String delete = 'حذف';
   static const String search = 'بحث';
-  static const String searchCategoriesHint = 'ابحث عن قسم';
+  static const String searchCategoriesHint = 'ابحث عن قسمك';
   static const String loading = 'جاري التحميل...';
   static const String noInternetConnection = 'لا يوجد اتصال بالإنترنت';
   static const String somethingWentWrong = 'حدث خطأ، حاول لاحقاً';
@@ -109,7 +109,7 @@ class AppStrings {
   static const String deliveryLabel = 'التوصيل';
   static const String amountDue = 'المطلوب دفعه';
   static const String deliveryAtCheckout = 'رسوم التوصيل بتنحسب عند الدفع حسب محافظتك';
-  static const String pointsOnlyCheckout = 'طلبك من متجر الولاء — بيندفع بالنقاط، ما في دفع إضافي';
+  static const String pointsOnlyCheckout = 'طلبك من متجر النفاط — بيندفع بالنقاط، ما في دفع إضافي';
 
   // شعار التطبيق (سطرين)
   static const String logoLine1 = 'MHN';
@@ -140,7 +140,7 @@ class AppStrings {
   // ==================== السلة ====================
   static const String cart = 'السلة';
   static const String emptyCart = 'سلتك فارغة';
-  static const String emptyCartSubtitle = 'أضف منتجات لتظهر هنا';
+  static const String emptyCartSubtitle = 'أضف منتجاتك لتظهر هنا';
   static const String shipping = 'التوصيل والشحن';
   static const String shippingNote = 'يُحدَّد حسب المنطقة عند التواصل';
   static const String total = 'الإجمالي';
@@ -218,15 +218,15 @@ class AppStrings {
   static const String minutes = 'دقيقة';
 
   // ==================== الولاء ====================
-  static const String loyaltyPoints = 'نقاط الولاء';
+  static const String loyaltyPoints = 'نقاطك';
   static String notEnoughPointsDetail(int required, int balance) =>
       'رصيد نقاطك غير كافٍ — المطلوب $required نقطة ورصيدك $balance';
-  static const String loyaltyIntro = 'اجمع النقاط مع كل تفاعل واستبدلها بمنتجات من قسم الولاء';
+  static const String loyaltyIntro = 'اجمع النقاط مع كل تفاعل واستبدلها بمنتجات من قسم النقاط';
   static const String loyaltyHowToEarn = 'كيف تربح النقاط؟';
   static const String loyaltyEarnPurchase = 'عند إتمام طلب';
   static const String loyaltyEarnRating = 'عند تقييم التطبيق (مرة واحدة)';
   static const String loyaltyEarnSuggestion = 'عند اقتراح منتج تتم إضافته';
-  static const String loyaltyStore = 'قسم الولاء';
+  static const String loyaltyStore = 'قسم النقاط';
   static const String redeemPoints = 'استبدال بالنقاط';
   static const String pointsHistory = 'سجل النقاط';
 
@@ -402,28 +402,28 @@ class AppStrings {
   // ==================== من نحن ====================
   // TODO(content): كل النصوص هنا مؤقتة — تُستبدل بالمحتوى الحقيقي لاحقاً.
   static const String aboutUs = 'من نحن';
-  static const String aboutHeadline = 'نُقدّم لكِ الأفضل';
+  static const String aboutHeadline = 'نُقدّم لك الأفضل';
   static const String aboutTagline =
       'شركة متخصصة ب استيراد و تسويق كل ما يلزم العائلة وأفرادها .';
 
   static const String ourMission = 'رسالتنا';
   static const String ourMissionBody =
-      'أن ندخل بيوت السورين بمنتجات أنيقة ومبتكرة ترتب لهم حياتهم و تُسهل عليهم مَهامهم اليومية وتُضفي رونقاً وبريقاً على اسلوب حياتهم اليومية.';
+      'أن ندخل بيوت السورين بمنتجات أنيقة ومبتكرة ترتب لهم حياتهم و تُسهل عليهم مَهامهم اليومية وتُضفي رونقاً وبريقاً على اسلوب حياتهم العصرية.';
 
   static const String ourVision = 'رؤيتنا';
   static const String ourVisionBody =
-      'الإرتقاء بكم بحياة سهلة وجميلة وعصرية تناسب أذواق الجميع .';
+      'الإرتقاء بكم لحياة سهلة وجميلة وعصرية تناسب أذواق الجميع .';
 
   static const String ourGoal = 'هدفنا';
   static const String ourGoalBody =
       'التطور و الإنجاز ليس حكراً على أحد ... نريد ان نصل بكم الى ارقى الأفكار و الأماكن التي تطلق العنان لإبداعاتكم , بتزويدكم بكل ما يلزم لخلق حس الإلهام و الأبتكار لديكم.';
 
   static const String ourSlogan = 'شعارنا';
-  static const String ourSloganBody = 'رتب حياتك .... أبدع بأفكارك.';
+  static const String ourSloganBody = 'رتب حياتك .... وإرتقي بأفكارك.';
 
   static const String productsSource = 'مصدر بضائعنا';
   static const String productsSourceBody =
-      'نتعامل مع موردين معتمدين ووكلاء رسميين، ونتحقق من مصدر كل شحنة قبل عرضها لك.';
+      'نتعامل مع موردين معتمدين ووكلاء رسميين، داخل سوريا و خارج سوريا مثل: "Shein" , "Temu" , "Alibaba" , "iHerb" , "Amazon" . نتحقق من مصدر كل شحنة نرسلها لك ';
 
   static const String contactUs = 'تواصل معنا';
   static const String contactUsBody = 'هل لديك سؤال؟ فريق الدعم جاهز لمساعدتك.';
