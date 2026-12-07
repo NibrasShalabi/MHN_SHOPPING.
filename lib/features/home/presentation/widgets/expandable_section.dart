@@ -16,11 +16,15 @@ class ExpandableSection extends StatefulWidget {
   final String content;
   final bool initiallyExpanded;
 
+  /// Marks a section apart — the warnings.
+  final Color? titleColor;
+
   const ExpandableSection({
     super.key,
     required this.title,
     required this.content,
     this.initiallyExpanded = false,
+    this.titleColor,
   });
 
   @override
@@ -52,7 +56,7 @@ class _ExpandableSectionState extends State<ExpandableSection> {
                     Expanded(
                       child: Text(
                         widget.title,
-                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w500),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w500, color: widget.titleColor),
                       ),
                     ),
                     AnimatedRotation(

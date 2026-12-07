@@ -83,7 +83,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             return ErrorRetry(failure: state.failure, onRetry: () => context.read<ProductDetailsCubit>().load());
           }
 
-          final product = state.product!;
+          // Priced as the picked size, when sizes differ in price.
+          final product = state.product!.forSize(state.size);
 
           final details = Padding(
                         padding: const EdgeInsets.all(AppConstants.spacingMd),
@@ -219,8 +220,39 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     add(AppStrings.ingredients, product.ingredients);
     add(AppStrings.benefits, product.benefits);
     add(AppStrings.usageInstructions, product.usage);
+    if (product.warnings case final w? when w.trim().isNotEmpty) {
+      sections.add(ExpandableSection(title: AppStrings.warnings, content: w, titleColor: AppColors.warning));
+    }
+    // Health products carry the app's own disclaimer, not the source's.
+    if (product.warnings != null || !product.isOrderable) {
+      sections.add(const _Disclaimer());
+    }
 
     return sections;
+  }
+}
+
+class _Disclaimer extends StatelessWidget {
+  const _Disclaimer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppConstants.spacingXs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: AppConstants.iconSm, color: AppColors.textDisabled),
+          const SizedBox(width: AppConstants.spacingXs),
+          Expanded(
+            child: Text(
+              AppStrings.healthDisclaimer,
+              style: AppTextStyles.caption.copyWith(color: AppColors.textDisabled, height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

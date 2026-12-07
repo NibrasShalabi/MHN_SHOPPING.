@@ -121,6 +121,9 @@ class AppStrings {
   static const String ingredients = 'المكونات';
   static const String benefits = 'الفوائد';
   static const String usageInstructions = 'طريقة الاستخدام';
+  static const String warnings = 'تحذيرات';
+  static const String healthDisclaimer =
+      'المعلومات المعروضة مأخوذة من الشركة المصنّعة وللاطلاع فقط، ولا تغني عن استشارة الطبيب أو الصيدلي. يُرجى قراءة العبوة قبل الاستخدام.';
   static const String quantity = 'الكمية';
   static const String size = 'المقاس';
   static const String color = 'اللون';

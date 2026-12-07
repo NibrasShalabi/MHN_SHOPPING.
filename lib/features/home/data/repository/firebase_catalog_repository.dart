@@ -353,6 +353,10 @@ class FirebaseCatalogRepository implements CatalogRepository {
       ingredients: d['ingredients'] as String?,
       benefits: d['benefits'] as String?,
       usage: d['usage'] as String?,
+      warnings: d['warnings'] as String?,
+      sizePrices: {
+        for (final e in (d['sizePrices'] as Map? ?? const {}).entries) '${e.key}': (e.value as num).toDouble(),
+      },
       isNew: d['isNew'] as bool? ?? false,
       // 'sizes' is the current format; older products split them by kind.
       sizes: d['sizes'] is List

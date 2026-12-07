@@ -3,6 +3,7 @@ import '../../../../core/bloc/safe_cubit.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../data/repository/catalog_repository.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/entities/product_variants.dart';
 import '../../../deals/data/repositories/promotion_repository.dart';
 import 'product_details_state.dart';
@@ -13,6 +14,9 @@ class ProductDetailsCubit extends SafeCubit<ProductDetailsState> {
   final String productId;
 
   Timer? _refreshTimer;
+
+  /// The live fire-deal discount, kept so picking a size reprices at once.
+  double _dealPct = 0;
 
   ProductDetailsCubit(
       this._catalogRepository,
@@ -36,10 +40,8 @@ class ProductDetailsCubit extends SafeCubit<ProductDetailsState> {
     try {
       final product = await _catalogRepository.getProduct(productId);
 
-      final discountPct = await _promotionRepository.getActiveDiscountPercentage(productId);
-      final appliedPrice = discountPct > 0
-          ? product.price * (1 - discountPct / 100)
-          : product.effectivePrice;
+      _dealPct = await _promotionRepository.getActiveDiscountPercentage(productId);
+      final appliedPrice = _priceOf(product, state.size);
 
       final prevPrice = state.appliedPrice;
       emit(state.copyWith(
@@ -66,7 +68,13 @@ class ProductDetailsCubit extends SafeCubit<ProductDetailsState> {
     emit(state.copyWith(quantity: state.quantity - 1));
   }
 
-  void selectSize(String size) => emit(state.copyWith(size: size));
+  void selectSize(String size) =>
+      emit(state.copyWith(size: size, appliedPrice: state.product == null ? null : _priceOf(state.product!, size)));
+
+  double _priceOf(Product product, String? size) {
+    final sized = product.forSize(size);
+    return _dealPct > 0 ? sized.price * (1 - _dealPct / 100) : sized.effectivePrice;
+  }
 
   void selectColor(ProductColor color) => emit(state.copyWith(color: color));
 }

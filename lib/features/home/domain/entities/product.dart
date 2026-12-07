@@ -20,11 +20,18 @@ class Product extends Equatable {
   final String? ingredients;
   final String? benefits;
   final String? usage;
+
+  /// Safety notes (pregnancy, children…) — shown with the app's disclaimer.
+  final String? warnings;
   final bool isNew;
   /// Whatever the admin's size set holds — S/M/L, 1-4 years, 38/39/40…
   final List<String> sizes;
   final List<ProductColor> colors;
   final List<SizeGuideRow> sizeGuide;
+
+  /// A size's own price when it differs (6 pieces vs 12); [price] is the
+  /// cheapest, which cards show.
+  final Map<String, double> sizePrices;
 
   // NEW: خصم دائم على المنتج
   final double? discountPercentage;
@@ -53,10 +60,12 @@ class Product extends Equatable {
     this.ingredients,
     this.benefits,
     this.usage,
+    this.warnings,
     this.isNew = false,
     this.sizes = const [],
     this.colors = const [],
     this.sizeGuide = const [],
+    this.sizePrices = const {},
     this.discountPercentage,
     this.discountEndTime,
     this.shippingPrice = 0,
@@ -88,13 +97,22 @@ class Product extends Equatable {
   double get savingsAmount => price - effectivePrice;
 
   /// The same product with a time-limited discount (a fire deal).
-  Product withDiscount(double percentage, DateTime endTime) => Product(
+  Product withDiscount(double percentage, DateTime endTime) =>
+      _copy(discountPercentage: percentage, discountEndTime: endTime);
+
+  /// Priced as [size] — the details page and the cart use the picked one.
+  Product forSize(String? size) => switch (sizePrices[size]) {
+        final p? when p != price => _copy(price: p),
+        _ => this,
+      };
+
+  Product _copy({double? price, double? discountPercentage, DateTime? discountEndTime}) => Product(
         id: id,
         categoryId: categoryId,
         filterId: filterId,
         name: name,
         imageUrls: imageUrls,
-        price: price,
+        price: price ?? this.price,
         pricing: pricing,
         isOrderable: isOrderable,
         stock: stock,
@@ -102,12 +120,14 @@ class Product extends Equatable {
         ingredients: ingredients,
         benefits: benefits,
         usage: usage,
+        warnings: warnings,
         isNew: isNew,
         sizes: sizes,
         colors: colors,
         sizeGuide: sizeGuide,
-        discountPercentage: percentage,
-        discountEndTime: endTime,
+        sizePrices: sizePrices,
+        discountPercentage: discountPercentage ?? this.discountPercentage,
+        discountEndTime: discountEndTime ?? this.discountEndTime,
         shippingPrice: shippingPrice,
         supplierId: supplierId,
         femaleOnly: femaleOnly,
@@ -116,8 +136,8 @@ class Product extends Equatable {
   @override
   List<Object?> get props => [
     id, categoryId, filterId, name, imageUrls, price, pricing,
-    isOrderable, stock, description, ingredients, benefits, usage,
-    isNew, sizes, colors, sizeGuide,
+    isOrderable, stock, description, ingredients, benefits, usage, warnings,
+    isNew, sizes, colors, sizeGuide, sizePrices,
     discountPercentage, discountEndTime, shippingPrice, supplierId, femaleOnly,
   ];
 }

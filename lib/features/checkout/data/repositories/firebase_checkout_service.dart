@@ -163,7 +163,7 @@ class CheckoutService {
         }
 
         bool isPoints(int i) => products[i]!['pricing'] == 'points';
-        double unitPrice(int i) => _unitPrice(products[i]!, promos[items[i].productId] ?? 0);
+        double unitPrice(int i) => _unitPrice(products[i]!, promos[items[i].productId] ?? 0, items[i].size);
         double shippingPerUnit(int i) => (products[i]!['shippingPrice'] as num? ?? 0).toDouble();
 
         final user = userDoc.data() ?? const <String, dynamic>{};
@@ -300,8 +300,9 @@ class CheckoutService {
   }
 
   /// A promotion wins over the product's own discount, as on the product page.
-  double _unitPrice(Map<String, dynamic> product, double promoPct) {
-    final price = (product['price'] as num? ?? 0).toDouble();
+  /// The picked size's own price when it has one (6 pieces vs 12).
+  double _unitPrice(Map<String, dynamic> product, double promoPct, String? size) {
+    final price = ((product['sizePrices'] as Map?)?[size] as num? ?? product['price'] as num? ?? 0).toDouble();
     final ownPct = (product['discountPercentage'] as num? ?? 0).toDouble();
     final ownEnd = (product['discountEndTime'] as Timestamp?)?.toDate();
     final ownLive = ownPct > 0 && (ownEnd == null || DateTime.now().isBefore(ownEnd));

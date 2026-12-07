@@ -220,6 +220,9 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.userId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
+    // Product imports waiting for review — the app never reads them.
+    match /importDrafts/{id} { allow read, write: if isAdmin(); }
+    match /importBatches/{id} { allow read, write: if isAdmin(); }
     match /productsPrivate/{id} {
           allow read, write: if isAdmin();
         }
