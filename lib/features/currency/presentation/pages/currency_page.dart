@@ -23,11 +23,11 @@ class CurrencyPage extends StatelessWidget {
       ),
       // Top-aligned: ContentWidth centres vertically too, which floated the
       // form mid-screen with nothing above it.
-      body: const Align(
+      body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 640),
-          child: SingleChildScrollView(
+          child: const SingleChildScrollView(
             padding: EdgeInsets.all(AppConstants.spacingMd),
             child: CurrencyForm(),
           ),
