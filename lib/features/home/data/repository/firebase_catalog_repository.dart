@@ -328,6 +328,7 @@ class FirebaseCatalogRepository implements CatalogRepository {
       ),
       supplierId: d['supplierId'] as String?,
       femaleOnly: d['femaleOnly'] as bool? ?? false,
+      showSpecialist: d['showSpecialist'] as bool? ?? false,
       filters: (d['filters'] as List<dynamic>? ?? [])
           .map((f) => ProductFilter(id: f['id'] as String, name: f['name'] as String))
           .toList(),

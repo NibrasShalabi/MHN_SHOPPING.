@@ -8,14 +8,10 @@ import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_bar_bottom_border.dart';
-import '../../../../core/widgets/custom/custom_button.dart';
 import '../../../../core/widgets/custom/custom_loading_indicator.dart';
 import '../../../home/presentation/widgets/categories_grid.dart';
 import '../cubits/catalog_categories_cubit.dart';
 import '../cubits/catalog_categories_state.dart';
-import '../widgets/medical_notice_card.dart';
-import '../widgets/fitness_hero.dart';
-import '../widgets/specialist_contact.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/content_width.dart';
 
@@ -39,7 +35,6 @@ class _SupplementsPageState extends State<SupplementsPage> {
     context.read<CatalogCategoriesCubit>().load();
   }
 
-  Future<void> _contactSpecialist(BuildContext context) => SpecialistContact.open(context);
 
   @override
   Widget build(BuildContext context) {
@@ -72,20 +67,6 @@ class _SupplementsPageState extends State<SupplementsPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppConstants.spacingMd),
               children: [
-                const FitnessHero(),
-                const SizedBox(height: AppConstants.spacingMd),
-                CustomButton(
-                  label: AppStrings.askSpecialist,
-                  icon: Icons.chat_outlined,
-                  width: double.infinity,
-                  onPressed: () => _contactSpecialist(context),
-                ),
-                const SizedBox(height: AppConstants.spacingMd),
-                const MedicalNoticeCard(
-                  message: AppStrings.supplementsNotice,
-                  icon: Icons.info_outline,
-                ),
-                const SizedBox(height: AppConstants.spacingXl),
                 CategoriesGrid(
                   categories: state.categories,
                   onCategoryTap: (category) =>

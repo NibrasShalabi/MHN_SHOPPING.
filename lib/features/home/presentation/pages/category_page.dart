@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../fitness/presentation/widgets/medical_notice_card.dart';
+import '../../../fitness/presentation/widgets/specialist_contact.dart';
+import '../../../../core/widgets/custom/custom_button.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_bar_bottom_border.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -129,6 +132,24 @@ class _CategoryPageState extends State<CategoryPage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (state.category?.showSpecialist ?? false)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppConstants.spacingMd, AppConstants.spacingMd, AppConstants.spacingMd, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const MedicalNoticeCard(message: AppStrings.supplementsNotice, icon: Icons.info_outline),
+                      const SizedBox(height: AppConstants.spacingSm),
+                      CustomButton(
+                        label: AppStrings.askSpecialist,
+                        icon: Icons.chat_outlined,
+                        width: double.infinity,
+                        onPressed: () => SpecialistContact.open(context),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: AppConstants.spacingSm),
               FilterChipsRow(
                 filters: state.category?.filters ?? const [],

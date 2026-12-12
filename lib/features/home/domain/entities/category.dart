@@ -28,6 +28,10 @@ class Category extends Equatable {
   /// Hidden from male accounts (set in the admin).
   final bool femaleOnly;
 
+  /// Licensed medicines and the like: the medical notice and the
+  /// "ask the specialist" button sit above its products (set in the admin).
+  final bool showSpecialist;
+
   const Category({
     required this.id,
     required this.name,
@@ -36,8 +40,9 @@ class Category extends Equatable {
     this.scope = CatalogScope.store,
     this.supplierId,
     this.femaleOnly = false,
+    this.showSpecialist = false,
   });
 
   @override
-  List<Object?> get props => [id, name, imageUrl, filters, scope, supplierId, femaleOnly];
+  List<Object?> get props => [id, name, imageUrl, filters, scope, supplierId, femaleOnly, showSpecialist];
 }

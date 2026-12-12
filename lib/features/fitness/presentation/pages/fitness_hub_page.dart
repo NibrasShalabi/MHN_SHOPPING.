@@ -13,6 +13,7 @@ import '../../../../core/widgets/fire_sparks.dart';
 import '../../../../core/widgets/gold_frame.dart';
 import '../../domain/entities/health_program.dart';
 import '../cubits/fitness_hub_cubit.dart';
+import '../widgets/fitness_hero.dart';
 import '../cubits/fitness_hub_state.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/content_width.dart';
@@ -77,6 +78,8 @@ class _FitnessHubPageState extends State<FitnessHubPage> {
           return ListView(
             padding: const EdgeInsets.all(AppConstants.spacingMd),
             children: [
+              const FitnessHero(),
+              const SizedBox(height: AppConstants.spacingXl),
               _FitnessPyramid(
                 base: _byId(state.programs, 'hp1'),
                 yoga: _byId(state.programs, 'yoga'),
