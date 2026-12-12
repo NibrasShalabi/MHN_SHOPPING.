@@ -4,7 +4,7 @@ import '../../../../core/bloc/safe_cubit.dart';
 import '../../../../core/error/failures.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../data/repositories/firebase_checkout_service.dart';
-import '../../domain/entities/shipping_rates.dart';
+import '../../domain/entities/delivery_details.dart';
 import 'checkout_state.dart';
 
 class CheckoutCubit extends SafeCubit<CheckoutState> {
@@ -24,13 +24,11 @@ class CheckoutCubit extends SafeCubit<CheckoutState> {
       // Future.wait rethrows the first ServerException as-is.
       final results = await Future.wait<Object?>([
         _service.getPaymentAddresses(),
-        _service.getShippingRates(),
-        _service.getGovernorate(),
+        _service.getDeliveryDefaults(),
       ]);
       final payment = results[0] as ({Map<String, String> addresses, String? shamCashQr});
       final addresses = payment.addresses;
-      final rates = results[1] as ShippingRates;
-      final governorate = results[2] as String?;
+      final delivery = results[1] as DeliveryDetails;
       if (isClosed) return;
       emit(state.copyWith(
         status: CheckoutStatus.ready,
@@ -40,8 +38,7 @@ class CheckoutCubit extends SafeCubit<CheckoutState> {
         selectedMethod: addresses.containsKey(state.selectedMethod) || addresses.isEmpty
             ? state.selectedMethod
             : addresses.keys.first,
-        shippingRates: rates,
-        governorate: governorate,
+        delivery: delivery,
       ));
     } catch (e) {
       if (isClosed) return;
@@ -58,7 +55,7 @@ class CheckoutCubit extends SafeCubit<CheckoutState> {
       clearReceipt: true,
     ));
   }
-  Future<void> submit({required List<CartItem> items, String? txid}) async {
+  Future<void> submit({required List<CartItem> items, required DeliveryDetails delivery, String? txid}) async {
     if (isClosed) return;
     emit(state.copyWith(status: CheckoutStatus.submitting));
     try {
@@ -75,6 +72,7 @@ class CheckoutCubit extends SafeCubit<CheckoutState> {
       final orderId = await _service.placeOrder(
         items: items,
         paymentMethod: pointsOnly ? 'points' : state.selectedMethod,
+        delivery: delivery,
         txid: txid,
         receiptUrl: receiptUrl,
       );

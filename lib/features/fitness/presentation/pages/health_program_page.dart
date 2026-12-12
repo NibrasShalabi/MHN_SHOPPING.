@@ -14,6 +14,7 @@ import '../cubits/health_program_cubit.dart';
 import '../cubits/health_program_state.dart';
 import '../widgets/dynamic_form_field_widget.dart';
 import '../widgets/program_intro_view.dart';
+import '../widgets/program_payment_view.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/content_width.dart';
 
@@ -77,7 +78,8 @@ class _HealthProgramPageState extends State<HealthProgramPage> {
         },
         builder: (context, state) {
           if (state.status == HealthProgramStatus.loading ||
-              state.status == HealthProgramStatus.initial) {
+              state.status == HealthProgramStatus.initial ||
+              (state.program != null && !state.submissionLoaded)) {
             return const CustomLoadingIndicator();
           }
 
@@ -86,13 +88,41 @@ class _HealthProgramPageState extends State<HealthProgramPage> {
             return ErrorRetry(failure: state.failure, onRetry: () => context.read<HealthProgramCubit>().load());
           }
 
-          // After submitting, the form is replaced rather than kept around
-          // — resubmitting the same health data serves no purpose, and the
-          // next step is contacting the coach.
-          if (state.status == HealthProgramStatus.submitted) {
-            return _SubmittedView(
-              onContactCoach: () => _openWhatsapp(program.coachWhatsappUrl),
-            );
+          // Her latest request decides the step: pay, wait for the admin to
+          // confirm the payment, or reach the coach (only once it's paid).
+          final cubit = context.read<HealthProgramCubit>();
+          switch (state.step) {
+            case ProgramStep.payment:
+              return ProgramPaymentView(
+                submission: state.submission!,
+                shamCashQr: state.shamCashQr,
+                paying: state.paying,
+                onPay: cubit.pay,
+              );
+            case ProgramStep.waiting:
+              return const _StatusView(
+                icon: Icons.hourglass_top_rounded,
+                title: AppStrings.programPayWaiting,
+                body: AppStrings.programPayWaitingBody,
+              );
+            case ProgramStep.coach:
+              return _StatusView(
+                icon: Icons.check,
+                title: AppStrings.programSubmitted,
+                body: AppStrings.contactCoachBody,
+                action: CustomButton(
+                  label: AppStrings.contactCoachTitle,
+                  icon: Icons.chat_outlined,
+                  width: double.infinity,
+                  onPressed: () => _openWhatsapp(program.coachWhatsappUrl),
+                ),
+                onNew: () {
+                  _introDone = false;
+                  cubit.startNew();
+                },
+              );
+            case ProgramStep.form:
+              break;
           }
 
           if (program.hasIntroPage && !_introDone) {
@@ -152,10 +182,16 @@ class _HealthProgramPageState extends State<HealthProgramPage> {
   }
 }
 
-class _SubmittedView extends StatelessWidget {
-  final VoidCallback onContactCoach;
+/// A step without a form: waiting for the payment check, or done with the
+/// coach button. [onNew] offers a fresh request.
+class _StatusView extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final Widget? action;
+  final VoidCallback? onNew;
 
-  const _SubmittedView({required this.onContactCoach});
+  const _StatusView({required this.icon, required this.title, required this.body, this.action, this.onNew});
 
   @override
   Widget build(BuildContext context) {
@@ -172,34 +208,18 @@ class _SubmittedView extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.gold, width: AppConstants.borderThin),
               ),
-              child: const Icon(
-                Icons.check,
-                size: AppConstants.iconLg,
-                color: AppColors.goldLight,
-              ),
+              child: Icon(icon, size: AppConstants.iconLg, color: AppColors.goldLight),
             ),
             const SizedBox(height: AppConstants.spacingLg),
-            Text(
-              AppStrings.programSubmitted,
-              style: AppTextStyles.heading2,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, style: AppTextStyles.heading2, textAlign: TextAlign.center),
             const SizedBox(height: AppConstants.spacingSm),
-            Text(
-              AppStrings.contactCoachBody,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textSecondary,
-                height: 1.8,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppConstants.spacingXl),
-            CustomButton(
-              label: AppStrings.contactCoachTitle,
-              icon: Icons.chat_outlined,
-              width: double.infinity,
-              onPressed: onContactCoach,
-            ),
+            Text(body,
+                style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, height: 1.8), textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: AppConstants.spacingXl), action!],
+            if (onNew != null) ...[
+              const SizedBox(height: AppConstants.spacingSm),
+              TextButton(onPressed: onNew, child: const Text(AppStrings.programNewRequest)),
+            ],
           ],
         ),
       ),

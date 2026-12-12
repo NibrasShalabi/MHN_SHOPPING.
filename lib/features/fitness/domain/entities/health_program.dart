@@ -29,6 +29,9 @@ class HealthProgram extends Equatable {
   final String price;
   final String slogan;
 
+  /// Paid by Sham Cash before reaching the coach; null = free.
+  final double? priceUsd;
+
   const HealthProgram({
     required this.id,
     required this.title,
@@ -42,10 +45,11 @@ class HealthProgram extends Equatable {
     this.hours = '',
     this.price = '',
     this.slogan = '',
+    this.priceUsd,
   });
 
   bool get hasIntroPage => about.isNotEmpty || howItWorks.isNotEmpty || notes.isNotEmpty;
 
   @override
-  List<Object?> get props => [id, title, intro, fields, coachWhatsappUrl, suggestedPrograms, about, howItWorks, notes, hours, price, slogan];
+  List<Object?> get props => [id, title, intro, fields, coachWhatsappUrl, suggestedPrograms, about, howItWorks, notes, hours, price, slogan, priceUsd];
 }

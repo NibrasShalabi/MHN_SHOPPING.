@@ -105,10 +105,19 @@ class AppStrings {
   static String dealEnded(String name) => 'عرض "$name" انتهى — شيله من السلة';
   static String supplyShippingPerPiece(String amount) => '+ شحن توريد $amount للقطعة';
   static const String supplyShippingFree = 'شحن التوريد مجاني';
-  static String deliveryTo(String governorate) => 'التوصيل إلى $governorate';
   static const String deliveryLabel = 'التوصيل';
+  static const String deliveryOnReceipt = 'عند الاستلام';
+  static const String attachReceipt = 'إرفاق صورة الوصل';
+  static const String receiptAttached = 'تم إرفاق الوصل، اضغط للتغيير';
+  static const String deliveryDetails = 'بيانات التوصيل';
+  static const String deliveryAddress = 'العنوان بالتفصيل';
+  static const String deliveryAddressHint = 'المنطقة، الشارع، أقرب نقطة دالة';
+  static const String deliveryPhone = 'رقم الهاتف للتواصل';
+  static const String deliveryConfirmData = 'تأكدت إن الاسم والرقم والعنوان صحيحين. الطلب لا يُرجع ولا يُبدّل بعد الدفع.';
+  static const String deliveryConfirmQadmous = 'الشحن عن طريق القدموس. رسوم الشحن بتدفعها للقدموس لما تستلم طلبك.';
+  static const String deliveryContinue = 'تأكيد وإرسال الطلب';
+  static const String deliveryIncomplete = 'عبّي المحافظة والعنوان ورقم صحيح';
   static const String amountDue = 'المطلوب دفعه';
-  static const String deliveryAtCheckout = 'رسوم التوصيل بتنحسب عند الدفع حسب محافظتك';
   static const String pointsOnlyCheckout = 'طلبك من متجر النفاط — بيندفع بالنقاط، ما في دفع إضافي';
 
   // شعار التطبيق (سطرين)
@@ -129,6 +138,12 @@ class AppStrings {
   static const String programContinue = 'متابعة لتعبئة البيانات';
   static const String programFormStep = 'الخطوة 2 من 2: بياناتك';
   static const String programAboutLink = 'عن البرنامج';
+  static const String programPayTitle = 'تأكيد الدفع';
+  static const String programPayHint = 'حوّلي المبلغ بشام كاش على الكود، واكتبي رقم العملية. التواصل مع المختصة بينفتح بعد ما نأكّد الدفع.';
+  static const String programPaySend = 'إرسال رقم العملية';
+  static const String programPayWaiting = 'عم نتحقق من الدفع';
+  static const String programPayWaitingBody = 'استلمنا رقم العملية. أول ما نأكّد الدفع بيوصلك إشعار، وبينفتح زر التواصل مع المختصة هون.';
+  static const String programNewRequest = 'تقديم طلب جديد';
   static const String warnings = 'تحذيرات';
   static const String healthDisclaimer =
       'المعلومات المعروضة مأخوذة من الشركة المصنّعة وللاطلاع فقط، ولا تغني عن استشارة الطبيب أو الصيدلي. يُرجى قراءة العبوة قبل الاستخدام.';

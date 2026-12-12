@@ -14,6 +14,7 @@ import '../../../home/presentation/widgets/categories_grid.dart';
 import '../cubits/catalog_categories_cubit.dart';
 import '../cubits/catalog_categories_state.dart';
 import '../widgets/medical_notice_card.dart';
+import '../widgets/fitness_hero.dart';
 import '../widgets/specialist_contact.dart';
 import '../../../../core/widgets/error_retry.dart';
 import '../../../../core/widgets/content_width.dart';
@@ -71,16 +72,18 @@ class _SupplementsPageState extends State<SupplementsPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppConstants.spacingMd),
               children: [
-                const MedicalNoticeCard(
-                  message: AppStrings.supplementsNotice,
-                  icon: Icons.info_outline,
-                ),
+                const FitnessHero(),
                 const SizedBox(height: AppConstants.spacingMd),
                 CustomButton(
                   label: AppStrings.askSpecialist,
                   icon: Icons.chat_outlined,
                   width: double.infinity,
                   onPressed: () => _contactSpecialist(context),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                const MedicalNoticeCard(
+                  message: AppStrings.supplementsNotice,
+                  icon: Icons.info_outline,
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
                 CategoriesGrid(

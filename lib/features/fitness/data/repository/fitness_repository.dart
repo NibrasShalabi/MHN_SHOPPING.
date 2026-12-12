@@ -1,4 +1,5 @@
 import '../../domain/entities/health_program.dart';
+import '../../domain/entities/program_submission.dart';
 
 abstract class FitnessRepository {
   Future<List<HealthProgram>> getPrograms();
@@ -14,6 +15,16 @@ abstract class FitnessRepository {
     required HealthProgram program,
     required Map<String, dynamic> answers,
   });
+
+  /// The customer's latest request for [programId], live — so a payment the
+  /// admin confirms opens the coach button right away.
+  Stream<ProgramSubmission?> watchLatest(String programId);
+
+  /// The Sham Cash transaction number for that request's payment.
+  Future<void> submitPayment(ProgramSubmission submission, String txid);
+
+  /// Bucket path of the Sham Cash receive QR (set in the dashboard).
+  Future<String?> getShamCashQr();
 
   /// The specialist's WhatsApp number (digits with country code), set by
   /// the admin. Empty when not set yet.

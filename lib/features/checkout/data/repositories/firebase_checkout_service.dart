@@ -9,7 +9,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/media/receipt_uploader.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../domain/entities/order_breakdown.dart';
-import '../../domain/entities/shipping_rates.dart';
+import '../../domain/entities/delivery_details.dart';
 import '../../../account/data/repositories/account_repository.dart';
 
 class CheckoutService {
@@ -65,30 +65,24 @@ class CheckoutService {
         extension: file.extension ?? 'jpg',
       );
 
-  Future<ShippingRates> getShippingRates() async {
+  /// The profile's governorate, area and phone — the delivery form's start.
+  Future<DeliveryDetails> getDeliveryDefaults() async {
+    if (_auth.currentUser == null) return const DeliveryDetails();
     try {
-      return ShippingRates.fromMap(await _readConfig('shipping'));
+      final p = await _account.profile();
+      return DeliveryDetails(governorate: p.governorate, address: p.area, phone: p.phone);
     } on FirebaseException catch (e) {
       throw ServerException(message: e.message ?? '', code: e.code);
     }
   }
 
-  Future<String?> getGovernorate() async {
-    if (_auth.currentUser == null) return null;
-    try {
-      final g = (await _account.profile()).governorate;
-      return g.isEmpty ? null : g;
-    } on FirebaseException catch (e) {
-      throw ServerException(message: e.message ?? '', code: e.code);
-    }
-  }
-
-  /// Everything the customer owes is computed here from the product docs,
-  /// active promotions, the shipping table and the customer's governorate —
-  /// never from the cart. The admin re-checks it with the same formula.
+  /// Everything the customer owes is computed here from the product docs and
+  /// active promotions — never from the cart. The admin re-checks it with
+  /// the same formula. [delivery] is where it goes (paid to Al-Qadmous on receipt).
   Future<String> placeOrder({
     required List<CartItem> items,
     required String paymentMethod,
+    required DeliveryDetails delivery,
     String? txid,
     String? receiptUrl,
   }) async {
@@ -116,7 +110,6 @@ class CheckoutService {
           items.map((item) => transaction.get(_db.collection('products').doc(item.productId))),
         );
         final userDoc = await transaction.get(_db.collection('users').doc(uid));
-        final shippingDoc = await transaction.get(_db.collection('config').doc('shipping'));
         final txidDoc = txidRef == null ? null : await transaction.get(txidRef);
 
         // ===== VALIDATION =====
@@ -167,14 +160,10 @@ class CheckoutService {
         double shippingPerUnit(int i) => (products[i]!['shippingPrice'] as num? ?? 0).toDouble();
 
         final user = userDoc.data() ?? const <String, dynamic>{};
-        final breakdown = OrderBreakdown.compute(
-          lines: [
-            for (int i = 0; i < items.length; i++)
-              if (!isPoints(i)) (unitPrice: unitPrice(i), shippingPerUnit: shippingPerUnit(i), quantity: items[i].quantity),
-          ],
-          rates: ShippingRates.fromMap(shippingDoc.data() ?? const {}),
-          governorate: user['governorate'] as String?,
-        );
+        final breakdown = OrderBreakdown.compute([
+          for (int i = 0; i < items.length; i++)
+            if (!isPoints(i)) (unitPrice: unitPrice(i), shippingPerUnit: shippingPerUnit(i), quantity: items[i].quantity),
+        ]);
 
         var pointsTotal = 0;
         for (int i = 0; i < items.length; i++) {
@@ -201,9 +190,12 @@ class CheckoutService {
           'status': 'pending',
           'itemsTotal': breakdown.itemsTotal,
           'supplyShipping': breakdown.supplyShipping,
-          'deliveryFee': breakdown.deliveryFee,
           'total': breakdown.total,
           ..._customerSnapshot(user),
+          // This order's delivery details win over the profile's.
+          'governorate': delivery.governorate,
+          'area': delivery.address.trim(),
+          'customerPhone': delivery.phone.trim(),
           if (pointsTotal > 0) 'pointsTotal': pointsTotal,
           'paymentMethod': paymentMethod,
           'txid': ?normalizedTxid,

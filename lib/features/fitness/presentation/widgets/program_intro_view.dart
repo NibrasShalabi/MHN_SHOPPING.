@@ -91,17 +91,21 @@ class _Hero extends StatelessWidget {
             Text(program.intro,
                 textAlign: TextAlign.center, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
           ],
+          if (program.price.isNotEmpty) ...[
+            const SizedBox(height: AppConstants.spacingMd),
+            Text(
+              program.price,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.heading1.copyWith(fontSize: 34, color: AppColors.gold, fontWeight: FontWeight.bold),
+            ),
+          ],
           const SizedBox(height: AppConstants.spacingMd),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppConstants.spacingSm,
-            runSpacing: AppConstants.spacingSm,
-            children: [
-              if (program.price.isNotEmpty) _Badge(icon: Icons.payments_outlined, text: program.price),
-              if (program.hours.isNotEmpty) _Badge(icon: Icons.schedule_rounded, text: program.hours),
-              const _Badge(icon: Icons.chat_outlined, text: AppStrings.programViaWhatsapp),
-            ],
-          ),
+          // Contact by WhatsApp, and right under it when.
+          const _Badge(icon: Icons.chat_outlined, text: AppStrings.programViaWhatsapp),
+          if (program.hours.isNotEmpty) ...[
+            const SizedBox(height: AppConstants.spacingSm),
+            _Badge(icon: Icons.schedule_rounded, text: program.hours),
+          ],
         ],
       ),
     );

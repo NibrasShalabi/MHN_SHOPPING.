@@ -197,14 +197,29 @@ service cloud.firestore {
     match /paletteColors/{id} { allow read, write: if isAdmin(); }
     match /sizeGuides/{id} { allow read, write: if isAdmin(); }
     // طلبات اللياقة: الزبونة بتبعت طلبها تحت حسابها بس، بحالة "جديد"
+    // برنامج إلو سعر: الطلب بيبلش "بانتظار الدفع" بنفس السعر. ما في تهريب للدفع
+    function programPaymentOk() {
+      let d = request.resource.data;
+      let price = get(/databases/$(database)/documents/fitnessPrograms/$(d.programId)).data.get('priceUsd', null);
+      return (price == null && !d.keys().hasAny(['paymentStatus', 'amount']))
+        || (d.get('paymentStatus', '') == 'unpaid' && d.get('amount', -1) == price);
+    }
     match /fitnessProfiles/{uid}/submissions/{submissionId} {
       allow create: if isOwner(uid) && isFemale()
         && request.resource.data.userId == uid
         && request.resource.data.status == 'new'
         && request.resource.data.answers is list
         && request.resource.data.answers.size() <= 100
+        && programPaymentOk()
         && throttled('fitness', 10);
       allow read: if isOwner(uid);
+      // الزبونة بترسل رقم العملية بس، من "بانتظار الدفع" أو "مرفوض"، والتأكيد للأدمن
+      allow update: if isOwner(uid)
+        && resource.data.get('paymentStatus', '') in ['unpaid', 'rejected']
+        && request.resource.data.paymentStatus == 'submitted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['txid', 'paymentStatus', 'paidAt'])
+        && request.resource.data.paidAt == request.time
+        && existsAfter(/databases/$(database)/documents/usedTxids/$(request.resource.data.txid));
     }
     // الأدمن بيقرا كل الطلبات وبيغيّر حالتها — ما حدا بيحذف بيانات صحية
     match /{path=**}/submissions/{submissionId} {
@@ -216,8 +231,12 @@ service cloud.firestore {
         // كل TXID بيدفع طلب واحد بس — بينكتب مع الطلب بنفس الـ transaction
     match /usedTxids/{txid} {
       allow get: if isAuth();
-      allow create: if isAuth()
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.userId == request.auth.uid;
+      // رقم العملية بيدفع لشي واحد: طلب، أو برنامج لياقة
+      allow create: if isAuth() && (
+        ('orderId' in request.resource.data
+          && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.userId == request.auth.uid)
+        || ('submissionId' in request.resource.data
+          && getAfter(/databases/$(database)/documents/fitnessProfiles/$(request.auth.uid)/submissions/$(request.resource.data.submissionId)).data.txid == txid));
       allow update, delete: if isAdmin();
     }
     // Product imports waiting for review — the app never reads them.

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../../../core/error/failures.dart';
-import '../../domain/entities/shipping_rates.dart';
+import '../../domain/entities/delivery_details.dart';
 import '../../../../core/config/features.dart';
 
 enum CheckoutStatus { initial, loadingAddresses, ready, submitting, success, failure }
@@ -11,8 +11,8 @@ class CheckoutState extends Equatable {
 
   /// Bucket path of the Sham Cash receive QR, shown above its number.
   final String? shamCashQr;
-  final ShippingRates shippingRates;
-  final String? governorate;
+  /// The delivery form's starting values (from the profile).
+  final DeliveryDetails delivery;
   final String selectedMethod;
   final bool hasReceipt;
   final String? orderId;
@@ -22,8 +22,7 @@ class CheckoutState extends Equatable {
     this.status = CheckoutStatus.initial,
     this.paymentAddresses = const {},
     this.shamCashQr,
-    this.shippingRates = const ShippingRates(),
-    this.governorate,
+    this.delivery = const DeliveryDetails(),
     this.selectedMethod = 'trc20',
     this.hasReceipt = false,
     this.orderId,
@@ -44,8 +43,7 @@ class CheckoutState extends Equatable {
     CheckoutStatus? status,
     Map<String, String>? paymentAddresses,
     String? shamCashQr,
-    ShippingRates? shippingRates,
-    String? governorate,
+    DeliveryDetails? delivery,
     String? selectedMethod,
     bool? hasReceipt,
     bool clearReceipt = false,
@@ -56,8 +54,7 @@ class CheckoutState extends Equatable {
       status: status ?? this.status,
       paymentAddresses: paymentAddresses ?? this.paymentAddresses,
       shamCashQr: shamCashQr ?? this.shamCashQr,
-      shippingRates: shippingRates ?? this.shippingRates,
-      governorate: governorate ?? this.governorate,
+      delivery: delivery ?? this.delivery,
       selectedMethod: selectedMethod ?? this.selectedMethod,
       hasReceipt: clearReceipt ? false : (hasReceipt ?? this.hasReceipt),
       orderId: orderId ?? this.orderId,
@@ -67,6 +64,6 @@ class CheckoutState extends Equatable {
 
   @override
   List<Object?> get props => [
-    status, paymentAddresses, shamCashQr, shippingRates, governorate, selectedMethod, hasReceipt, orderId, failure,
+    status, paymentAddresses, shamCashQr, delivery, selectedMethod, hasReceipt, orderId, failure,
   ];
 }

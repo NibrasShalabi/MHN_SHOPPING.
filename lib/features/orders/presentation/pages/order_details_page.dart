@@ -74,7 +74,7 @@ class _Details extends StatelessWidget {
           children: [
             _Row(AppStrings.itemsTotalLabel, _money(order.itemsTotal)),
             if (order.supplyShipping > 0) _Row(AppStrings.supplyShippingLabel, _money(order.supplyShipping)),
-            _Row(AppStrings.deliveryLabel, _money(order.deliveryFee)),
+            _Row(AppStrings.deliveryLabel, order.deliveryFee > 0 ? _money(order.deliveryFee) : AppStrings.deliveryOnReceipt),
             if (order.pointsTotal > 0) _Row(AppStrings.pointsUnit, '${order.pointsTotal}'),
             _Row(AppStrings.amountDue, _money(order.total), strong: true),
           ],

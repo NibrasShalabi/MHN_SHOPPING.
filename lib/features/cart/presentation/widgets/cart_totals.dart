@@ -17,11 +17,10 @@ class CartTotals extends StatelessWidget {
   final CartState cart;
   final TextStyle? style;
 
-  /// At checkout — adds delivery for the customer's governorate and the amount due.
+  /// At checkout — the amount due.
   final OrderBreakdown? breakdown;
-  final String? governorate;
 
-  const CartTotals({super.key, required this.cart, this.style, this.breakdown, this.governorate});
+  const CartTotals({super.key, required this.cart, this.style, this.breakdown});
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +35,13 @@ class CartTotals extends StatelessWidget {
           _Line(label: AppStrings.itemsTotalLabel, value: _money(breakdown?.itemsTotal ?? cart.moneyTotal), style: AppTextStyles.body),
           if ((breakdown?.supplyShipping ?? cart.supplyShipping) > 0)
             _Line(label: AppStrings.supplyShippingLabel, value: _money(breakdown?.supplyShipping ?? cart.supplyShipping), style: AppTextStyles.body),
-          if (breakdown case final b?) ...[
-            _Line(
-              label: governorate == null ? AppStrings.deliveryLabel : AppStrings.deliveryTo(governorate!),
-              value: _money(b.deliveryFee),
-              style: AppTextStyles.body,
-            ),
-            const SizedBox(height: AppConstants.spacingXs),
-            _Line(label: AppStrings.amountDue, value: _money(b.total), style: valueStyle),
-          ] else ...[
-            _Line(label: AppStrings.total, value: _money(cart.moneyTotal + cart.supplyShipping), style: valueStyle),
-            Text(AppStrings.deliveryAtCheckout, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-          ],
+          _Line(label: AppStrings.deliveryLabel, value: AppStrings.deliveryOnReceipt, style: AppTextStyles.body),
+          const SizedBox(height: AppConstants.spacingXs),
+          _Line(
+            label: breakdown == null ? AppStrings.total : AppStrings.amountDue,
+            value: _money(breakdown?.total ?? cart.moneyTotal + cart.supplyShipping),
+            style: valueStyle,
+          ),
         ],
         if (cart.hasPointsItems) ...[
           _Line(

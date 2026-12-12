@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../currency/presentation/widgets/currency_sheet.dart';
 import '../../../cart/presentation/widgets/cart_amount.dart';
@@ -11,8 +10,6 @@ import '../../../cart/presentation/widgets/cart_totals.dart';
 import '../../domain/entities/order_breakdown.dart';
 import '../../../home/domain/entities/product.dart';
 import '../../../loyalty/presentation/cubits/loyalty_balance_cubit.dart';
-import '../../../../core/media/media_config.dart';
-import '../../../../core/media/app_image.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/route_names.dart';
@@ -22,11 +19,13 @@ import '../../../../core/widgets/app_bar_bottom_border.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/custom/custom_button.dart';
 import '../../../../core/widgets/custom/custom_loading_indicator.dart';
+import '../../../../core/widgets/sham_cash_qr.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../../cart/presentation/cubits/cart_cubit.dart';
 import '../../../cart/presentation/cubits/cart_state.dart';
 import '../cubits/checkout_cubit.dart';
 import '../cubits/checkout_state.dart';
+import '../widgets/delivery_details_sheet.dart';
 import '../../../../core/widgets/content_width.dart';
 import '../../../../core/utils/payment_methods.dart';
 
@@ -96,14 +95,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
             return BlocBuilder<CartCubit, CartState>(
               builder: (context, cartState) {
                 // Display only — the order is priced again inside the checkout transaction.
-                final breakdown = OrderBreakdown.compute(
-                  lines: [
-                    for (final i in cartState.items)
-                      if (!i.isPoints) (unitPrice: i.priceSnapshot, shippingPerUnit: i.shippingPerUnit, quantity: i.quantity),
-                  ],
-                  rates: checkoutState.shippingRates,
-                  governorate: checkoutState.governorate,
-                );
+                final breakdown = OrderBreakdown.compute([
+                  for (final i in cartState.items)
+                    if (!i.isPoints) (unitPrice: i.priceSnapshot, shippingPerUnit: i.shippingPerUnit, quantity: i.quantity),
+                ]);
                 return Column(
                   children: [
                     Expanded(
@@ -112,7 +107,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _OrderSummary(state: cartState, breakdown: breakdown, governorate: checkoutState.governorate),
+                            _OrderSummary(state: cartState, breakdown: breakdown),
                             const SizedBox(height: AppConstants.spacingLg),
                             if (cartState.isPointsOnly)
                               Text(
@@ -167,12 +162,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           cartState.canAffordPoints(context.watch<LoyaltyBalanceCubit>().state),
                       loading:
                           checkoutState.status == CheckoutStatus.submitting,
-                      onSubmit: () => context.read<CheckoutCubit>().submit(
-                        items: cartState.items,
-                        txid: cartState.isPointsOnly || checkoutState.needsReceipt
-                            ? null
-                            : _txidController.text.trim(),
-                      ),
+                      onSubmit: () => _submit(context, cartState, checkoutState),
                     ),
                   ],
                 );
@@ -183,6 +173,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
         ),
       ),
     );
+  }
+
+  /// Where the order goes and the two notes come last, right before placing it.
+  Future<void> _submit(BuildContext context, CartState cart, CheckoutState checkout) async {
+    final delivery = await showDeliveryDetailsSheet(context, checkout.delivery);
+    if (delivery == null || !context.mounted) return;
+    await context.read<CheckoutCubit>().submit(
+          items: cart.items,
+          delivery: delivery,
+          txid: cart.isPointsOnly || checkout.needsReceipt ? null : _txidController.text.trim(),
+        );
   }
 
   Future<void> _pickReceipt() async {
@@ -284,7 +285,7 @@ class _PaymentDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (checkoutState.isShamCash && checkoutState.shamCashQr != null) ...[
-            _ShamCashQr(path: checkoutState.shamCashQr!),
+            ShamCashQr(path: checkoutState.shamCashQr!),
             const SizedBox(height: AppConstants.spacingSm),
           ],
           _AddressRow(address: checkoutState.selectedAddress),
@@ -353,57 +354,17 @@ class _ReceiptPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // بدّل كل checkNull على receiptFile بـ hasReceipt
-    // مثلاً:
-    return GestureDetector(
-      onTap: onPick,
-      child: Container(
-        // ...
-        child: hasReceipt
-            ? const Icon(Icons.check_circle, color: Colors.green)
-            : const Icon(Icons.upload_file),
+    return OutlinedButton.icon(
+      onPressed: onPick,
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: hasReceipt ? AppColors.success : AppColors.gold),
+        padding: const EdgeInsets.all(AppConstants.spacingMd),
       ),
+      icon: Icon(hasReceipt ? Icons.check_circle : Icons.upload_file, color: hasReceipt ? AppColors.success : AppColors.gold),
+      label: Text(hasReceipt ? AppStrings.receiptAttached : AppStrings.attachReceipt, style: AppTextStyles.body),
     );
   }
 }
-/// The Sham Cash receive QR — scanned from another phone, or opened in the
-/// browser to save it when paying from this one.
-class _ShamCashQr extends StatelessWidget {
-  final String path;
-
-  const _ShamCashQr({required this.path});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(AppStrings.shamCashScan, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-        const SizedBox(height: AppConstants.spacingSm),
-        Container(
-          width: 230,
-          height: 230,
-          padding: const EdgeInsets.all(AppConstants.spacingSm),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-            border: Border.all(color: AppColors.gold, width: 2),
-          ),
-          child: AppImage(
-            path,
-            fit: BoxFit.contain,
-            placeholder: const Center(child: Icon(Icons.qr_code_2, size: 96, color: AppColors.surfaceDark)),
-          ),
-        ),
-        TextButton.icon(
-          icon: const Icon(Icons.download_outlined, color: AppColors.gold, size: AppConstants.iconMd),
-          label: Text(AppStrings.shamCashSaveQr, style: AppTextStyles.caption.copyWith(color: AppColors.gold)),
-          onPressed: () => launchUrl(Uri.parse(MediaConfig.url(path)), mode: LaunchMode.externalApplication),
-        ),
-      ],
-    );
-  }
-}
-
 class _AddressRow extends StatelessWidget {
   final String address;
 
@@ -450,9 +411,7 @@ class _AddressRow extends StatelessWidget {
 class _OrderSummary extends StatelessWidget {
   final CartState state;
   final OrderBreakdown breakdown;
-  final String? governorate;
-
-  const _OrderSummary({required this.state, required this.breakdown, this.governorate});
+  const _OrderSummary({required this.state, required this.breakdown});
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +449,7 @@ class _OrderSummary extends StatelessWidget {
             color: AppColors.border,
             height: AppConstants.spacingLg,
           ),
-          CartTotals(cart: state, breakdown: breakdown, governorate: governorate),
+          CartTotals(cart: state, breakdown: breakdown),
         ],
       ),
     );
