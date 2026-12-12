@@ -104,7 +104,6 @@ class AppStrings {
   static const String supplyShippingLabel = 'شحن التوريد';
   static String dealEnded(String name) => 'عرض "$name" انتهى — شيله من السلة';
   static String supplyShippingPerPiece(String amount) => '+ شحن توريد $amount للقطعة';
-  static const String supplyShippingFree = 'شحن التوريد مجاني';
   static const String deliveryLabel = 'التوصيل';
   static const String deliveryOnReceipt = 'عند الاستلام';
   static const String attachReceipt = 'إرفاق صورة الوصل';

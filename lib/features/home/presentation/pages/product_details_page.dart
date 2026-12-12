@@ -99,15 +99,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            if (product.pricing == PricingKind.money) ...[
+                            // Only when the product has one — nothing is said otherwise.
+                            if (product.pricing == PricingKind.money && product.shippingPrice > 0) ...[
                               const SizedBox(height: AppConstants.spacingXs),
                               Text(
-                                product.shippingPrice > 0
-                                    ? AppStrings.supplyShippingPerPiece(formatCartAmount(product.shippingPrice, PricingKind.money))
-                                    : AppStrings.supplyShippingFree,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: product.shippingPrice > 0 ? AppColors.goldLight : AppColors.success,
-                                ),
+                                AppStrings.supplyShippingPerPiece(formatCartAmount(product.shippingPrice, PricingKind.money)),
+                                style: AppTextStyles.caption.copyWith(color: AppColors.goldLight),
                               ),
                             ],
                             const SizedBox(height: AppConstants.spacingSm),
